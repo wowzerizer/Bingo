@@ -1,11 +1,15 @@
 // DOM Elements
 const currentNumberEl = document.getElementById('current-number');
 const previousNumbersEl = document.querySelectorAll('.previous-number');
-const playOverlayButton = document.getElementById('play');
 const playControlButton = document.getElementById('play-control');
-const pauseButton = document.getElementById('pause');
 const newGameButton = document.getElementById('new-game');
-const intervalInput = document.getElementById('interval');
+const speedSlider = document.getElementById('speed-slider');
+const speedValue = document.getElementById('speed-value');
+const historyPanel = document.getElementById('history');
+const historyToggle = document.getElementById('history-toggle');
+const historyClose = document.getElementById('history-close');
+const historyCount = document.getElementById('history-count');
+const historyColumns = document.getElementById('history-columns');
 const fullscreenButton = document.getElementById('fullscreen');
 const numberDisplay = document.getElementById('number-display');
 
@@ -45,11 +49,66 @@ function updateDisplay() {
   previousNumbersEl.forEach((el, index) => {
     el.textContent = calledNumbers[calledNumbers.length - 2 - index] || "---";
   });
+  updateHistory();
+}
+
+// List every called number under its letter, lowest first
+function updateHistory() {
+  const latest = calledNumbers[calledNumbers.length - 1];
+  historyCount.textContent = `${calledNumbers.length} / 75`;
+  historyColumns.replaceChildren(...Object.keys(BINGO_RANGES).map((letter) => {
+    const column = document.createElement('div');
+    const heading = document.createElement('h3');
+    heading.textContent = letter;
+    column.append(heading);
+
+    calledNumbers
+      .filter((call) => call.startsWith(letter))
+      .sort((a, b) => a.slice(1) - b.slice(1))
+      .forEach((call) => {
+        const cell = document.createElement('div');
+        cell.textContent = call.slice(1);
+        cell.classList.toggle('latest', call === latest);
+        column.append(cell);
+      });
+
+    return column;
+  }));
+}
+
+// Further right on the slider means less time between calls
+function intervalSeconds() {
+  return Number(speedSlider.min) + Number(speedSlider.max) - Number(speedSlider.value);
+}
+
+function setPlayButton(playing) {
+  const label = playing ? 'Pause' : 'Play';
+  playControlButton.classList.toggle('playing', playing);
+  playControlButton.title = label;
+  playControlButton.setAttribute('aria-label', label);
+}
+
+function startGame() {
+  if (gameInterval) return;
+  gameInterval = setInterval(callNextNumber, intervalSeconds() * 1000);
+  setPlayButton(true);
+  callNextNumber();
+}
+
+function pauseGame() {
+  clearInterval(gameInterval);
+  gameInterval = null;
+  setPlayButton(false);
+}
+
+function setHistoryOpen(open) {
+  historyPanel.classList.toggle('open', open);
+  historyToggle.setAttribute('aria-expanded', open);
 }
 
 function callNextNumber() {
   if (bingoNumbers.length === 0) {
-    clearInterval(gameInterval);
+    pauseGame();
     alert("Game over! All numbers have been called.");
     return;
   }
@@ -67,31 +126,39 @@ function playAudio(number) {
 }
 
 // Event Listeners
-playOverlayButton.addEventListener('click', () => {
-  if (!gameInterval) {
-    playOverlayButton.style.display = 'none'; // Hide big play button
-    gameInterval = setInterval(callNextNumber, intervalInput.value * 1000);
-    callNextNumber();
+playControlButton.addEventListener('click', () => {
+  if (gameInterval) {
+    pauseGame();
+  } else {
+    startGame();
   }
-});
-
-playControlButton?.addEventListener('click', () => {
-  if (!gameInterval) {
-    playOverlayButton.style.display = 'none'; // Ensure big play button is hidden
-    gameInterval = setInterval(callNextNumber, intervalInput.value * 1000);
-    callNextNumber();
-  }
-});
-
-pauseButton.addEventListener('click', () => {
-  clearInterval(gameInterval);
-  gameInterval = null;
 });
 
 newGameButton.addEventListener('click', () => {
-  clearInterval(gameInterval);
-  gameInterval = null;
+  pauseGame();
   initializeGame();
+});
+
+speedSlider.addEventListener('input', () => {
+  speedValue.textContent = `every ${intervalSeconds()}s`;
+});
+
+// Apply the new speed to a running game once the slider is released
+speedSlider.addEventListener('change', () => {
+  if (gameInterval) {
+    clearInterval(gameInterval);
+    gameInterval = setInterval(callNextNumber, intervalSeconds() * 1000);
+  }
+});
+
+historyToggle.addEventListener('click', () => {
+  setHistoryOpen(!historyPanel.classList.contains('open'));
+});
+
+historyClose.addEventListener('click', () => setHistoryOpen(false));
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') setHistoryOpen(false);
 });
 
 fullscreenButton.addEventListener('click', () => {
@@ -104,6 +171,14 @@ fullscreenButton.addEventListener('click', () => {
       alert(`Error attempting to exit fullscreen mode: ${err.message} (${err.name})`);
     });
   }
+});
+
+document.addEventListener('fullscreenchange', () => {
+  const active = Boolean(document.fullscreenElement);
+  const label = active ? 'Exit fullscreen' : 'Fullscreen';
+  fullscreenButton.classList.toggle('active', active);
+  fullscreenButton.title = label;
+  fullscreenButton.setAttribute('aria-label', label);
 });
 
 // Initialize on Load
