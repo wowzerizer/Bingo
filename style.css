@@ -1,0 +1,123 @@
+/* Reset and Body Styles */
+body, html {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+    height: 100%;
+  }
+  
+  #app {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    height: 100vh;
+    color: white;
+  }
+  
+  /* Background */
+  #background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url('assets/background.jpg');
+    background-size: cover;
+    background-position: center;
+    z-index: -1;
+  }
+  
+  /* Number Display */
+  #number-display {
+    text-align: center;
+    margin-top: 10%;
+    display: none; 
+  }
+
+  
+  #play-overlay {
+    /* Ensures it covers the screen */
+    align-items: center;
+    background:transparent;
+    justify-content: center;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 10;
+  }
+  
+  #play-overlay button {
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+  
+  #play-overlay svg {
+    fill: white;
+    height: 100px;
+    width: 100px;
+  }
+  
+  
+  #current-number {
+    font-size: 10rem;
+    background-color: white;
+    color: black;
+    padding: 20px;
+    border-radius: 10px;
+    display: inline-block;
+    font-family: 'Times New Roman', Times, serif;
+    font-weight: bold;
+  }
+  
+  #previous-numbers {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    font-family: 'Times New Roman', Times, serif;
+  }
+  
+  .previous-number {
+    font-size: 2rem;
+    background-color: white;
+    color: black;
+    padding: 10px;
+    border-radius: 5px;
+  }
+  
+  /* Control Bar */
+  #control-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background-color: rgba(0, 0, 0, 0.8);
+    padding: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  #control-bar button {
+    padding: 10px 20px;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+  
+  #control-bar input {
+    width: 60px;
+  }
+
+  html:fullscreen {
+    background-color: black;
+  }
+  
+  #app:fullscreen #background {
+    background-size: cover;
+    background-position: center;
+  }
+  
+  

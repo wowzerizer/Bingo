@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bingo Caller</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <div id="background"></div>
+    <div id="play-overlay" >
+        <button id="play" style="background: none; border: none; cursor: pointer;">
+          <svg xmlns="http://www.w3.org/2000/svg" height="100px" viewBox="0 -960 960 960" width="100px" fill="#fff">
+            <path d="m380-300 280-180-280-180v360ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z"/>
+          </svg>
+        </button>
+      </div>
+    <div id="number-display" style="display: none;">
+      <div id="current-number"></div>
+      <div id="previous-numbers">
+        <div class="previous-number">---</div>
+        <div class="previous-number">---</div>
+        <div class="previous-number">---</div>
+      </div>
+    </div>
+    <div id="control-bar">
+        <button id="play-control">Play</button>
+        <button id="pause">Pause</button>
+        <button id="new-game">New Game</button>
+        <label for="interval">Interval (sec):</label>
+        <input id="interval" type="number" value="5" min="1">
+        <button id="fullscreen">Fullscreen</button>
+      </div>
+      
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
