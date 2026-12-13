@@ -120,10 +120,59 @@ function callNextNumber() {
   playAudio(nextNumber);
 }
 
-function playAudio(number) {
-  const audio = new Audio(`assets/audio/${number}.mp3`);
-  audio.play();
+// iOS (Safari and Chrome, both WebKit) only lets audio start from a user
+// gesture, so timer-triggered `new Audio().play()` calls are often blocked.
+// Use one Web Audio context, unlocked on the first tap, and play decoded
+// buffers through it (that works from timers once unlocked).
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+const audioBuffers = new Map();
+
+function unlockAudio() {
+  if (!AudioCtx) return;
+  if (!audioCtx) audioCtx = new AudioCtx();
+  if (audioCtx.state !== 'running') audioCtx.resume();
+  // Play a silent buffer inside the gesture to fully unlock iOS audio
+  const silent = audioCtx.createBufferSource();
+  silent.buffer = audioCtx.createBuffer(1, 1, 22050);
+  silent.connect(audioCtx.destination);
+  silent.start(0);
 }
+
+function loadBuffer(number) {
+  if (!audioBuffers.has(number)) {
+    const promise = fetch(`assets/audio/${number}.mp3`)
+      .then((r) => r.arrayBuffer())
+      .then((data) => new Promise((resolve, reject) =>
+        // Callback form: Safari's older decodeAudioData doesn't return a promise
+        audioCtx.decodeAudioData(data, resolve, reject)))
+      .catch((err) => { audioBuffers.delete(number); throw err; });
+    audioBuffers.set(number, promise);
+  }
+  return audioBuffers.get(number);
+}
+
+function playAudio(number) {
+  if (audioCtx) {
+    if (audioCtx.state !== 'running') audioCtx.resume();
+    loadBuffer(number).then((buffer) => {
+      const source = audioCtx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(audioCtx.destination);
+      source.start(0);
+    }).catch(() => fallbackAudio(number));
+  } else {
+    fallbackAudio(number);
+  }
+}
+
+function fallbackAudio(number) {
+  new Audio(`assets/audio/${number}.mp3`).play().catch(() => {});
+}
+
+// Unlock on any tap/click (play button, new game, etc.)
+['touchend', 'click'].forEach((evt) =>
+  document.addEventListener(evt, unlockAudio, { passive: true }));
 
 // Event Listeners
 playControlButton.addEventListener('click', () => {
